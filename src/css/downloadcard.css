@@ -273,3 +273,17 @@
     max-width: calc((100% - 0.75rem) / 2);
   }
 }
+
+.detail-tag-pill.share-link-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.detail-tag-pill.share-link-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}

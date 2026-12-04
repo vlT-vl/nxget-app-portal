@@ -17,9 +17,9 @@
   padding: 1rem 1.1rem;
   max-height: 52vh;
   overflow-y: auto;
-  background: var(--bg-elevated);
+  background: rgba(128, 128, 128, 0.1);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: 0.72rem;
   line-height: 1.65;
@@ -27,7 +27,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) var(--bg-elevated);
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 .lic-source {

@@ -7,10 +7,15 @@ const clip = sentence => {
   return `${head.slice(0, cut > PREVIEW_MAX * 0.5 ? cut : head.lastIndexOf(' '))}…`
 }
 
-const firstSentence = text => {
+const wholeSentence = text => {
   const flat = text.replace(/\s+/g, ' ').trim()
-  return clip(flat.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? flat)
+  return flat.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? flat
 }
+
+const firstSentence = text => clip(wholeSentence(text))
+
+export const getFullSentence = (app, lang) =>
+  app.about?.[lang] ? wholeSentence(app.about[lang]) : getDescription(app, lang)
 
 export const getDescription = (app, lang) => {
   const { description, about } = app

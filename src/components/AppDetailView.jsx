@@ -4,6 +4,7 @@ import { HiArrowLeft, HiOutlineChevronDown, HiOutlineCommandLine, HiOutlineClipb
 import { SiGithub } from 'react-icons/si'
 import AppCard from './AppCard.jsx'
 import AppDownloadCard from './AppDownloadCard.jsx'
+import AppScreenshots from './AppScreenshots.jsx'
 import { useCatalog, PLATFORM_META, getPlatforms, useAppDownloads, useVersionHistory, useCategoryHues } from './DataContext.jsx'
 import { VLT_CATEGORY } from '../lib/access.js'
 import { useVoucher } from '../lib/voucherStore.js'
@@ -94,6 +95,8 @@ const AppDetailView = ({ app, onBack, onSelect }) => {
         </button>
 
         <AppDownloadCard app={app} status={status} downloads={downloads} voucher={voucher} />
+
+        <AppScreenshots key={app.id} app={app} />
 
         <div className={`detail-columns${history.length > 0 ? ' detail-columns--split' : ''}`}>
           <div className="detail-info rv fx-glow">

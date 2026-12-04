@@ -162,3 +162,23 @@ main {
   .ftr-body { justify-content: center; text-align: center; }
   .ftr-brand { flex-direction: column; gap: 0.4rem; }
 }
+
+.app-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  min-height: 60vh;
+  justify-content: center;
+  padding: 6rem 1.5rem 3rem;
+  text-align: center;
+}
+
+.app-missing-btn {
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  cursor: pointer;
+}

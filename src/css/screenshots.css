@@ -1,0 +1,117 @@
+/* screenshots.css */
+/* ------------------------------------------------------------------ */
+
+.detail-info.shots-card {
+  margin-bottom: 1.5rem;
+  min-width: 0;
+}
+
+.shots-wrap { position: relative; }
+
+.shots-strip {
+  display: flex;
+  gap: 0.9rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 0.4rem 0;
+}
+
+.shot {
+  flex: 0 0 auto;
+  height: clamp(9rem, 22vw, 15rem);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(128, 128, 128, 0.1);
+  cursor: zoom-in;
+  scroll-snap-align: start;
+  transition: transform 0.25s, border-color 0.25s;
+  animation: shotIn 0.6s var(--ease-out) calc(var(--n) * 0.08s) backwards;
+}
+
+.shot:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.shot img {
+  display: block;
+  height: 100%;
+  width: auto;
+  min-width: 8rem;
+  max-width: min(28rem, 75vw);
+  object-fit: contain;
+}
+
+.shot-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(22, 22, 22, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.shots-nav {
+  position: absolute;
+  top: calc(50% - 1.3rem);
+}
+
+.shots-nav--prev { left: 0.5rem; }
+.shots-nav--next { right: 0.5rem; }
+
+.shot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1rem;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.shot-full {
+  max-width: min(92vw, 90rem);
+  max-height: 100%;
+  border-radius: 12px;
+  object-fit: contain;
+  animation: shotZoom 0.3s var(--ease-out) both;
+}
+
+.shot-overlay .shot-btn { position: absolute; }
+.shot-btn--close { top: 1rem; right: 1rem; }
+.shot-btn--prev { left: 1rem; bottom: 1rem; }
+.shot-btn--next { right: 1rem; bottom: 1rem; }
+
+.shot-count {
+  position: absolute;
+  bottom: 1.6rem;
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+@keyframes shotIn {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes shotZoom {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot, .shot-full { animation: none; }
+}

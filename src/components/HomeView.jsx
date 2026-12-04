@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HiOutlineChevronRight } from 'react-icons/hi2'
 import Hero from './Hero.jsx'
 import AppCard from './AppCard.jsx'
 import DownloadFlow from './DownloadFlow.jsx'
 import NxgetLogo from './NxgetLogo.jsx'
-import { useCatalog, useNewestAppIds } from './DataContext.jsx'
+import { useCatalog, useAppsByNewest } from './DataContext.jsx'
 import { useLang } from '../lib/uiText.js'
 import '../css/homeview.css'
 
@@ -15,7 +15,7 @@ const SPLASH_FADE_MS = 750
 const HomeView = ({ onNav, onSelect, splashAlreadyPlayed = false, onSplashDone, discoverAlreadyPlayed = false, onDiscoverPlayed }) => {
   const { t } = useLang()
   const { apps, status } = useCatalog()
-  const newestIds = useNewestAppIds()
+  const newestApps = useAppsByNewest()
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const [splashPhase, setSplashPhase] = useState(splashAlreadyPlayed || reduceMotion ? 'done' : 'showing')
 
@@ -45,12 +45,7 @@ const HomeView = ({ onNav, onSelect, splashAlreadyPlayed = false, onSplashDone, 
     return () => clearTimeout(fadeTimer)
   }, [splashPhase, onSplashDone])
 
-  const featured = useMemo(() => {
-    const byId = new Map(apps.map(a => [a.id, a]))
-    const newest = newestIds.map(id => byId.get(id)).filter(Boolean)
-    const rest = apps.filter(a => !newestIds.includes(a.id))
-    return [...newest, ...rest].slice(0, FEATURED_COUNT)
-  }, [apps, newestIds])
+  const featured = newestApps.slice(0, FEATURED_COUNT)
 
   return (
     <>
@@ -71,6 +66,7 @@ const HomeView = ({ onNav, onSelect, splashAlreadyPlayed = false, onSplashDone, 
         <Hero
           appCount={apps.length}
           onSearch={() => onNav('apps', '', true)}
+          onSelect={onSelect}
           visible={splashPhase !== 'showing'}
           discoverAlreadyPlayed={discoverAlreadyPlayed}
           onDiscoverPlayed={onDiscoverPlayed}

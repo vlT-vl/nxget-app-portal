@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { IoCloudDownloadSharp } from 'react-icons/io5'
-import { HiLockClosed, HiOutlineDocumentText, HiOutlineExclamationTriangle, HiOutlineTicket } from 'react-icons/hi2'
+import { HiLockClosed, HiOutlineCheck, HiOutlineDocumentText, HiOutlineLink, HiOutlineExclamationTriangle, HiOutlineTicket } from 'react-icons/hi2'
 import LicenseModal from './LicenseModal.jsx'
 import VoucherPanel from './VoucherPanel.jsx'
 import { PLATFORM_META, getDownloadEntries, useLicense, useCategoryHues } from './DataContext.jsx'
 import { VLT_CATEGORY } from '../lib/access.js'
+import { appUrl } from '../lib/appLink.js'
 import { useLang } from '../lib/uiText.js'
 import '../css/downloadcard.css'
 
@@ -23,6 +24,7 @@ const AppDownloadCard = ({ app, status, downloads, voucher }) => {
   const [logoFailed, setLogoFailed] = useState(false)
   const [downloadingKey, setDownloadingKey] = useState(null)
   const [licenseOpen, setLicenseOpen] = useState(false)
+  const [linkCopied, setLinkCopied] = useState(false)
   const [voucherPhase, setVoucherPhase] = useState('closed')
   const license = useLicense(app)
   const categoryHues = useCategoryHues()
@@ -82,6 +84,14 @@ const AppDownloadCard = ({ app, status, downloads, voucher }) => {
     setTimeout(() => setDownloadingKey(k => (k === key ? null : k)), 1600)
   }
 
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(appUrl(app.id))
+      setLinkCopied(true)
+      setTimeout(() => setLinkCopied(false), 1600)
+    } catch {}
+  }
+
   const entries = getDownloadEntries(downloads)
   const locked = voucher.gated && !voucher.unlocked
   const repoLink = locked ? null : app.repo
@@ -126,6 +136,10 @@ const AppDownloadCard = ({ app, status, downloads, voucher }) => {
           >
             {app.category}
           </span>
+          <button type="button" className="detail-tag-pill share-link-btn" onClick={copyLink}>
+            {linkCopied ? <HiOutlineCheck aria-hidden="true" /> : <HiOutlineLink aria-hidden="true" />}
+            <span aria-live="polite">{t(linkCopied ? 'appDetail.linkCopied' : 'appDetail.share')}</span>
+          </button>
         </div>
       </div>
 

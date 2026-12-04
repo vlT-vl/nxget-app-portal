@@ -2,6 +2,18 @@
 
 Le funzionalità principali del portale, in ordine cronologico inverso.
 
+## 2026-12-04 — 0.1.4 / R041226
+
+- Schermate nel dettaglio app, con ingrandimento a tutto schermo: compaiono per le app che le dichiarano nel manifest.
+- Pill animata «News» nella Home, con i nomi delle nuove app che scorrono: apre un modale con le app inserite nel
+  catalogo negli ultimi 7 giorni, raggruppate per giorno, ognuna con il
+  collegamento alla sua pagina. «In evidenza» segue lo stesso ordine.
+- Ogni app ha un link diretto condivisibile (`#/app/<id>`), con pulsante «Copia
+  link» nel dettaglio e tasto Indietro del browser funzionante.
+
+- Il logo nxget nel bottone «Scopri le app» si ricompone ogni 10 secondi.
+- Modali (News, Info, Licenza) in vetro sfocato, come il resto dell'interfaccia.
+
 ## 2026-11-25 — 0.1.3 / R251126
 
 - Splash d'ingresso a tutto schermo: logo animato centrato nella viewport con

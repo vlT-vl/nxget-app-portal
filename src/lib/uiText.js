@@ -18,6 +18,13 @@ export const uiText = {
       placeholder: "Cerca un'app...",
       ariaLabel: "Cerca un'app",
     },
+    news: {
+      badge: 'News',
+      eyebrow: 'Ultimi 7 giorni',
+      title: 'Ultime app inserite',
+      today: 'Oggi',
+      yesterday: 'Ieri',
+    },
     hero: {
       eyebrow: 'Portale open · nessuna registrazione richiesta',
       titleBefore: 'Il tuo hub per software',
@@ -165,6 +172,13 @@ export const uiText = {
       copyright: 'Copyright © 2026 vlT di Veronesi Lorenzo — Tutti i diritti riservati',
     },
     appDetail: {
+      share: 'Copia link',
+      linkCopied: 'Link copiato',
+      notFound: 'Questa app non è nel catalogo.',
+      screenshots: 'Schermate',
+      closeShot: 'Chiudi',
+      previousShot: 'Immagine precedente',
+      nextShot: 'Immagine successiva',
       back: 'Indietro',
       versionHistory: 'Cronologia versioni',
       infoTitle: 'Informazioni',
@@ -265,6 +279,13 @@ export const uiText = {
     search: {
       placeholder: 'Search for an app...',
       ariaLabel: 'Search for an app',
+    },
+    news: {
+      badge: 'News',
+      eyebrow: 'Last 7 days',
+      title: 'Newly added apps',
+      today: 'Today',
+      yesterday: 'Yesterday',
     },
     hero: {
       eyebrow: 'Open portal · no sign-up required',
@@ -413,6 +434,13 @@ export const uiText = {
       copyright: 'Copyright © 2026 vlT di Veronesi Lorenzo — All rights reserved',
     },
     appDetail: {
+      share: 'Copy link',
+      linkCopied: 'Link copied',
+      notFound: 'This app is not in the catalog.',
+      screenshots: 'Screenshots',
+      closeShot: 'Close',
+      previousShot: 'Previous image',
+      nextShot: 'Next image',
       back: 'Back',
       versionHistory: 'Version history',
       infoTitle: 'Information',

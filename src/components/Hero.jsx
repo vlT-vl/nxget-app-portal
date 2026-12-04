@@ -3,10 +3,12 @@ import { HiOutlineArrowRight } from 'react-icons/hi2'
 import { useLang } from '../lib/uiText.js'
 import { useRegistryStatus } from './DataContext.jsx'
 import NxgetLogo from './NxgetLogo.jsx'
+import NewsPill from './NewsPill.jsx'
 import CatalogTower, { CATALOG_RESTART_MS } from './CatalogTower.jsx'
 import '../css/hero.css'
 
 const COUNT_ANIM_MS = 900
+const LOGO_REPLAY_MS = 10000
 
 const splitTitle = (before, accent, after) => {
   const tokens = [
@@ -25,10 +27,17 @@ const splitTitle = (before, accent, after) => {
   return tokens
 }
 
-const Hero = ({ onSearch, appCount, visible = true, discoverAlreadyPlayed = false, onDiscoverPlayed }) => {
+const Hero = ({ onSearch, onSelect, appCount, visible = true, discoverAlreadyPlayed = false, onDiscoverPlayed }) => {
   const { t, lang } = useLang()
   const [displayCount, setDisplayCount] = useState(0)
   const [animateLogo, setAnimateLogo] = useState(false)
+  const [logoRun, setLogoRun] = useState(0)
+
+  useEffect(() => {
+    if (!visible) return undefined
+    const id = setInterval(() => setLogoRun(n => n + 1), LOGO_REPLAY_MS)
+    return () => clearInterval(id)
+  }, [visible])
   const registry = useRegistryStatus()
 
   useEffect(() => {
@@ -88,14 +97,19 @@ const Hero = ({ onSearch, appCount, visible = true, discoverAlreadyPlayed = fals
           </p>
 
           <div className="hero-discover-group">
-            <div className="hero-discover-anim">
-              <div className="hero-discover-wrap">
-                <div className="hero-discover-texture" />
-                <button type="button" className="hero-discover" onClick={onSearch}>
-                  <NxgetLogo iconOnly animated={animateLogo} className="hero-discover-logo" />
-                  <span className="hero-discover-label">{t('hero.discoverCta')}</span>
-                  <HiOutlineArrowRight className="hero-discover-arrow" />
-                </button>
+            <div className="hero-discover-row">
+              <div className="hero-discover-anim">
+                <div className="hero-discover-wrap">
+                  <div className="hero-discover-texture" />
+                  <button type="button" className="hero-discover" onClick={onSearch}>
+                    <NxgetLogo key={logoRun} iconOnly animated={animateLogo || logoRun > 0} className="hero-discover-logo" />
+                    <span className="hero-discover-label">{t('hero.discoverCta')}</span>
+                    <HiOutlineArrowRight className="hero-discover-arrow" />
+                  </button>
+                </div>
+              </div>
+              <div className="hero-news-slot">
+                {visible && <NewsPill onSelect={onSelect} />}
               </div>
             </div>
 

@@ -19,7 +19,7 @@ const fetchCatalog = async () => {
       const text = await res.text()
       const manifest = parseYaml(text)
       if (typeof manifest?.name !== 'string') throw new Error('manifest: invalid')
-      return { ...manifest, __manifestText: text }
+      return { ...manifest, __manifestText: text, __addedAt: Date.parse(entry.added_at) || 0 }
     })
   )
   const manifests = results.filter(r => r.status === 'fulfilled').map(r => r.value)
@@ -197,72 +197,11 @@ export const resolveAllDownloads = async list => {
   return Object.fromEntries(entries)
 }
 
-const NEWEST_REPO = 'vlT-vl/nxget.packages'
-const NEWEST_CACHE_KEY = 'vlt-nxget-newest-manifests'
-const NEWEST_CACHE_TTL_MS = 60 * 60 * 1000
-const MANIFEST_PATH_RE = /^manifests\/([^/]+)\/\1\.yaml$/
-
-const readNewestCache = () => {
-  try {
-    return JSON.parse(localStorage.getItem(NEWEST_CACHE_KEY))
-  } catch {
-    return null
-  }
-}
-
-const writeNewestCache = ids => {
-  try {
-    localStorage.setItem(NEWEST_CACHE_KEY, JSON.stringify({ ids, fetchedAt: Date.now() }))
-  } catch {}
-}
+const REGISTRY_REPO = 'vlT-vl/nxget.packages'
 
 const trackRateLimit = res => {
   const remaining = Number(res.headers.get('x-ratelimit-remaining'))
   if (!Number.isNaN(remaining) && remaining <= RATE_LIMIT_FLOOR) rateLimited = true
-}
-
-const commitManifestIds = async sha => {
-  const res = await fetch(`https://api.github.com/repos/${NEWEST_REPO}/commits/${sha}`).catch(() => null)
-  if (!res) return []
-  trackRateLimit(res)
-  if (!res.ok) return []
-
-  const data = await res.json().catch(() => null)
-  return (data?.files || [])
-    .filter(file => file.status !== 'removed')
-    .map(file => file.filename.match(MANIFEST_PATH_RE)?.[1])
-    .filter(Boolean)
-}
-
-let newestPromise = null
-
-const fetchNewestManifestIds = () => {
-  if (newestPromise) return newestPromise
-
-  newestPromise = (async () => {
-    const cached = readNewestCache()
-    if (cached && Date.now() - cached.fetchedAt < NEWEST_CACHE_TTL_MS) return cached.ids
-    if (rateLimited) return cached?.ids ?? []
-
-    const res = await fetch(
-      `https://api.github.com/repos/${NEWEST_REPO}/commits?sha=api&path=manifests&per_page=2`
-    ).catch(() => null)
-    if (!res) return cached?.ids ?? []
-    trackRateLimit(res)
-    if (!res.ok) return cached?.ids ?? []
-
-    const commits = await res.json().catch(() => null)
-    if (!Array.isArray(commits)) return cached?.ids ?? []
-
-    const perCommit = await Promise.all(commits.map(c => commitManifestIds(c.sha)))
-    const ids = [...new Set(perCommit.flat())]
-
-    writeNewestCache(ids)
-    return ids
-  })()
-
-  newestPromise.finally(() => { newestPromise = null })
-  return newestPromise
 }
 
 const REGISTRY_STATUS_CACHE_KEY = 'vlt-nxget-registry-status'
@@ -297,7 +236,7 @@ const fetchRegistryStatus = () => {
     if (cached && Date.now() - cached.fetchedAt < REGISTRY_STATUS_TTL_MS) return cached
     if (rateLimited) return cached ?? { online: true, updatedAt: null }
 
-    const res = await fetch(`https://api.github.com/repos/${NEWEST_REPO}/commits?sha=api&per_page=1`).catch(() => null)
+    const res = await fetch(`https://api.github.com/repos/${REGISTRY_REPO}/commits?sha=api&per_page=1`).catch(() => null)
     if (res) trackRateLimit(res)
     if (!res?.ok) return { online: await probeRegistry(), updatedAt: cached?.updatedAt ?? null }
 
@@ -450,20 +389,21 @@ export const useCategoryHues = () => {
   }, [apps])
 }
 
-export const useNewestAppIds = () => {
-  const [ids, setIds] = useState([])
+const RECENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
-  useEffect(() => {
-    let cancelled = false
+const byNewest = (a, b) => b.__addedAt - a.__addedAt || a.name.localeCompare(b.name)
 
-    fetchNewestManifestIds().then(result => {
-      if (!cancelled) setIds(result)
-    })
+export const useAppsByNewest = () => {
+  const { apps } = useCatalog()
+  return useMemo(() => [...apps].sort(byNewest), [apps])
+}
 
-    return () => { cancelled = true }
-  }, [])
-
-  return ids
+export const useRecentApps = () => {
+  const apps = useAppsByNewest()
+  return useMemo(() => {
+    const since = Date.now() - RECENT_WINDOW_MS
+    return apps.filter(app => app.__addedAt >= since)
+  }, [apps])
 }
 
 export const useVersionHistory = app => {

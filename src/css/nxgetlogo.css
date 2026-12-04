@@ -145,3 +145,18 @@
   animation-duration: 0.4s;
   animation-delay: 0.3s;
 }
+
+.hero-discover-logo.nxget-logo--animated .nxget-wave {
+  animation-duration: 0.85s;
+}
+
+.hero-discover-logo.nxget-logo--animated .nxget-wave-0 { animation-delay: 0.0s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-1 { animation-delay: 0.13s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-2 { animation-delay: 0.26s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-3 { animation-delay: 0.39s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-4 { animation-delay: 0.52s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-5 { animation-delay: 0.65s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-6 { animation-delay: 0.78s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-7 { animation-delay: 0.91s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-8 { animation-delay: 1.04s; }
+.hero-discover-logo.nxget-logo--animated .nxget-wave-9 { animation-delay: 1.17s; }
