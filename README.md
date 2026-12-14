@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.4--R041226-b23b3f?style=flat-square" alt="version"/>
+  <img src="https://img.shields.io/badge/version-0.1.5--R141226-b23b3f?style=flat-square" alt="version"/>
   <img src="https://img.shields.io/badge/react-19-61DAFB?style=flat-square&logo=react&logoColor=white" alt="react"/>
   <img src="https://img.shields.io/badge/vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="vite"/>
   <img src="https://img.shields.io/badge/deploy-GitHub%20Pages-black?style=flat-square&logo=github" alt="deploy"/>
@@ -31,7 +31,7 @@ A desktop companion app, able to start the downloads of the same catalog's apps 
 
 | Section | Description |
 |---|---|
-| **Home** | An animated “News” pill next to the “Discover the apps” button opens a dialog with the apps added to the catalog in the last 7 days (`added_at` in the registry index), grouped by day, each linking to its page; the pill is hidden when there are none. Hero search and illustration — the catalog artwork (`CatalogTower`) is inlined and animated here: each building block of the drawing slides/fades into place in sequence, then the rain-thread beams and the glowing box lids keep a soft idle pulse; below it, a "What nxget is" section — a `DownloadFlow` diagram (remote registry → portal → download) beside a short paragraph linking to the "Why nxget" page for the details; then a "Featured" grid of the 4 most recently added apps |
+| **Home** | An animated “News” pill next to the “Discover the apps” button opens a dialog with two filter pills in its title bar: “New” (default) lists the apps added in the last 7 days (`added_at` in the registry index), topped up with older ones to at least 9; “Last month” lists the other apps added in the last 30 days, without repeats. The list is a 3×3 grid that snaps by 9 apps while scrolling, each card carrying its full insertion date. Hero search and illustration — the catalog artwork (`CatalogTower`) is inlined and animated here: each building block of the drawing slides/fades into place in sequence, then the rain-thread beams and the glowing box lids keep a soft idle pulse; below it, a "What nxget is" section — a `DownloadFlow` diagram (remote registry → portal → download) beside a short paragraph linking to the "Why nxget" page for the details; then a "Featured" grid of the 4 most recently added apps |
 | **Apps** | Full catalog in a wide grid (up to 5 cards per row on large screens), free-text search, a platform filter (Windows/macOS/Linux) and a category combobox (one color-coded pill per category actually in the catalog, next to the platform filter), with a "Clear filters" pill that appears once any filter or the search box is active and resets all of them at once, with the same animated `CatalogTower` illustration used in the Home hero, fixed to the viewport on the left, partly behind the cards (dimmed to a faint silhouette so it doesn't compete with the grid, and — only on this page — replaying its whole entrance+idle sequence from scratch every 12 seconds instead of playing once). The list is paginated (`PAGE_SIZE` in `AppsView.jsx`, currently 16 apps per page): a dot pager where the current page is an animated oval, with an animated "Page X of Y" label below, shown only when there is more than one page. Search, both filters and current page are kept in memory while you open an app and come back (scroll position included), but not across a browser reload |
 | **App detail** | Per-app page with its own shareable address (`#/app/<id>`, “Copy link” button, working browser back/forward), with download buttons resolved from the registry (one per platform *and* architecture when both exist), a “Screenshots” card (scrollable strip with full-screen view, shown only when the app's manifest lists `screenshots`, a list of `https` image URLs), an "Information" card (extended bilingual description, publisher, current version, category/platform pills, app id) and, on wide screens next to it, a "Version history" card (up to 10 recent releases, read from the registry's `v1/releases.json`; only for apps with a `repo`). The current version comes from the latest release when the manifest has a `repo`, otherwise from the manifest's own `version` (with per-file overrides listed underneath when a platform differs). Also: compact related-apps cards from the same category, "View on GitHub" / "Visit website" links when available, and a `nxget install <id>` command box (for the planned companion app, not out yet). A **License** button opens the software's license text, fetched from GitHub, and only appears when a license was actually retrieved. Apps whose manifest says `access: voucher` show a disclaimer and locked download buttons until a valid download voucher is entered |
 | **Why nxget** | Value-proposition grid (cross-platform, hand-picked, official sources, open catalog, always up to date, desktop companion coming soon), a "How it works" walkthrough from the registry to the download button, and a "Details that matter" section (app details and version history, license button, search and platform filter, similar apps, official site/repo links, language and theme), laid out as a numbered document with two columns, in the style of a legal-notes page |
@@ -43,7 +43,7 @@ A desktop companion app, able to start the downloads of the same catalog's apps 
 - Light/dark theme with preference saved in `localStorage` (key `vlt-theme`), following the system preference by default
 - IT/EN language switcher in the navbar with preference saved in `localStorage` (key `vlt-lang`) — **Italian by default**
 - `nxget` wordmark as an inline SVG (`NxgetLogo`), theme-aware via a CSS custom property so it stays legible on both themes independent of the OS preference
-- Self-hosted Open Sans for the portal UI (Light 300, Regular 400, Semibold 600 and Bold 700, under the Apache License 2.0), loaded from `src/res/fonts/` through `src/css/fonts.css`. The navbar menu items and its language selector remain in Montserrat from Google Fonts by user choice. CSS weight 500 falls back to Regular 400. The JetBrains Mono / Courier New stack used for YAML manifests, vouchers and licenses is unchanged
+- Self-hosted Open Sans for the portal UI (Light 300, Regular 400, Semibold 600 and Bold 700, under the Apache License 2.0), loaded from `src/res/fonts/` through `src/css/fonts.css`. The vlT logo uses a self-hosted Montserrat Light (SIL Open Font License), in the same folder. The navbar menu items and its language selector remain in Montserrat from Google Fonts by user choice. CSS weight 500 falls back to Regular 400. The JetBrains Mono / Courier New stack used for YAML manifests, vouchers and licenses is unchanged
 - Category and platform pills color-coded (category pills also on the catalog cards): each platform has a fixed hue (Windows blue, macOS violet, Linux amber), every other tag (category) gets a hue derived from a hash of its text (the palette has no red: red with the gradient is reserved to the `vlT Software` category) — same formula also used for the catalog card logo fallback badge
 - Restrained entrance animations throughout (hero, cards, navbar, view transitions), fully disabled under `prefers-reduced-motion`
 - Responsive layout down to small phones
@@ -157,8 +157,8 @@ nxget-app-portal/
     ├── content/about.{it,en}.txt   # About page copy, one file per language
     ├── css/                        # component styles + fonts.css (self-hosted Open Sans @font-face rules)
     └── res/
-        ├── fonts/                  # four Open Sans TTF files + Apache LICENSE.txt
-        └── *.svg                   # nxget-logo, nxget-icon, nxget-download-flow, catalog, vltcube
+        ├── fonts/                  # four Open Sans TTF files + Apache LICENSE.txt, Montserrat Light + OFL
+        └── *.svg                   # nxget-logo, nxget-icon, nxget-download-flow, catalog
 ```
 
 ---
@@ -212,9 +212,9 @@ The repo has no committed `package-lock.json` yet, so the workflow runs a plain 
 
 | Field | Value |
 |---|---|
-| Version | 0.1.4 |
-| Build | R041226 |
-| Updated | 4 December 2026 |
+| Version | 0.1.5 |
+| Build | R141226 |
+| Updated | 14 December 2026 |
 
 ---
 

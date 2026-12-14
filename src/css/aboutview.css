@@ -219,6 +219,11 @@
   cursor: pointer;
 }
 
+.about-brand:not([data-in]) .vlt-logo-center,
+.about-brand:not([data-in]) .vlt-logo * {
+  animation: none;
+}
+
 .about-copyright {
   font-size: 0.78rem;
   letter-spacing: 0.2px;

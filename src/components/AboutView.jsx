@@ -31,7 +31,7 @@ const AboutView = ({ onOpenAbout }) => {
 
         <div className="about-brand rv rv--zoom">
           <a className="about-brand-link" href="https://lorenzoveronesi.it" target="_blank" rel="noopener noreferrer" aria-label="lorenzoveronesi.it">
-            <VltLogo size="1.9rem" staticExpanded />
+            <VltLogo size="23.5px" centered />
           </a>
           <p className="about-copyright">{t('about.copyright')}</p>
         </div>

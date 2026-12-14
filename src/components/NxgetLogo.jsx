@@ -68,7 +68,7 @@ const traceMarkup = (
   </svg>
 )
 
-const NxgetLogo = ({ className = '', animated = false, iconOnly = false, stacked = false }) => {
+const NxgetLogo = ({ className = '', animated = false, iconOnly = false, stacked = false, traced = false }) => {
   if (stacked) {
     return (
       <div className={`nxget-logo nxget-logo--stacked${className ? ` ${className}` : ''}${animated ? ' nxget-logo--animated' : ''}`}>
@@ -77,6 +77,17 @@ const NxgetLogo = ({ className = '', animated = false, iconOnly = false, stacked
           {animated && traceMarkup}
         </div>
         <div className="nxget-logo-word" dangerouslySetInnerHTML={{ __html: animated ? animatedWordmarkMarkup : plainWordmarkMarkup }} />
+      </div>
+    )
+  }
+
+  if (traced) {
+    return (
+      <div className={`nxget-logo${className ? ` ${className}` : ''}${animated ? ' nxget-logo--animated' : ''}`}>
+        <div className="nxget-logo-icon">
+          <div className="nxget-logo-icon-art" dangerouslySetInnerHTML={{ __html: animated ? animatedIconMarkup : baseIconMarkup }} />
+          {traceMarkup}
+        </div>
       </div>
     )
   }

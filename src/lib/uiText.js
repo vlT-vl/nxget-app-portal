@@ -20,10 +20,10 @@ export const uiText = {
     },
     news: {
       badge: 'News',
-      eyebrow: 'Ultimi 7 giorni',
+      eyebrow: 'Dal catalogo',
+      week: 'Novità',
+      month: 'Ultimo mese',
       title: 'Ultime app inserite',
-      today: 'Oggi',
-      yesterday: 'Ieri',
     },
     hero: {
       eyebrow: 'Portale open · nessuna registrazione richiesta',
@@ -191,7 +191,6 @@ export const uiText = {
       moreIn: 'Altre app in',
       cliSummary: 'Comando per il companion nxget',
       comingSoon: 'In arrivo',
-      latest: 'Ultima',
       copy: 'Copia',
       copied: 'Copiato',
       cliNote: "L'app companion non è ancora disponibile — per ora usa i download qui sopra.",
@@ -282,10 +281,10 @@ export const uiText = {
     },
     news: {
       badge: 'News',
-      eyebrow: 'Last 7 days',
+      eyebrow: 'From the catalog',
+      week: 'New',
+      month: 'Last month',
       title: 'Newly added apps',
-      today: 'Today',
-      yesterday: 'Yesterday',
     },
     hero: {
       eyebrow: 'Open portal · no sign-up required',
@@ -453,7 +452,6 @@ export const uiText = {
       moreIn: 'More in',
       cliSummary: 'Command for the nxget companion',
       comingSoon: 'Coming soon',
-      latest: 'Latest',
       copy: 'Copy',
       copied: 'Copied',
       cliNote: "The companion app isn't out yet — for now, use the downloads above.",

@@ -87,7 +87,7 @@ const AboutModal = ({ onClose }) => {
             rel="noopener noreferrer"
             aria-label="lorenzoveronesi.it"
           >
-            <VltLogo size="2.1rem" staticExpanded />
+            <VltLogo size="23.5px" centered />
           </a>
 
           <p className="amo-notice amo-notice--copy">

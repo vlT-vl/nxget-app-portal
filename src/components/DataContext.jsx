@@ -389,7 +389,8 @@ export const useCategoryHues = () => {
   }, [apps])
 }
 
-const RECENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+const NEWS_MIN_APPS = 9
 
 const byNewest = (a, b) => b.__addedAt - a.__addedAt || a.name.localeCompare(b.name)
 
@@ -401,8 +402,12 @@ export const useAppsByNewest = () => {
 export const useRecentApps = () => {
   const apps = useAppsByNewest()
   return useMemo(() => {
-    const since = Date.now() - RECENT_WINDOW_MS
-    return apps.filter(app => app.__addedAt >= since)
+    const addedWithin = days => {
+      const since = new Date(Date.now() - days * DAY_MS).setHours(0, 0, 0, 0)
+      return app => app.__addedAt >= since
+    }
+    const week = apps.slice(0, Math.max(apps.filter(addedWithin(7)).length, NEWS_MIN_APPS))
+    return { week, month: apps.slice(week.length).filter(addedWithin(30)) }
   }, [apps])
 }
 

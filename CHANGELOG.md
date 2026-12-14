@@ -2,6 +2,23 @@
 
 Le funzionalità principali del portale, in ordine cronologico inverso.
 
+## 2026-12-14 — 0.1.5 / R141226
+
+- La pill «News» resta sempre visibile.
+- Modale News con due schede nella barra del titolo: «Novità», con le app degli
+  ultimi 7 giorni completate con le precedenti fino ad almeno 9, e «Ultimo
+  mese», con le altre degli ultimi 30 giorni.
+- 9 app per volta: scorrendo si passa alle successive; ogni card riporta la data
+  di inserimento per esteso.
+- La barra di ricerca e filtri della pagina App ha lo stesso vetro sfocato
+  delle card, in tema chiaro e scuro.
+- I filtri OS e Categoria si aprono come pill a scorrimento orizzontale dentro
+  la barra, senza pannelli.
+- Sfocatura dei vetri più affidabile in Home e nel dettaglio app.
+- Pagina App: il logo di sfondo è fermo, si ricompone con il suo perimetro ogni
+  minuto e le illustrazioni stanno su un livello separato dalle card.
+- Nuovo logo vlT animato nel modale Info e nella pagina About.
+
 ## 2026-12-04 — 0.1.4 / R041226
 
 - Schermate nel dettaglio app, con ingrandimento a tutto schermo: compaiono per le app che le dichiarano nel manifest.

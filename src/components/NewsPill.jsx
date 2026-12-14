@@ -9,7 +9,8 @@ const ROTATE_MS = 4500
 
 const NewsPill = ({ onSelect }) => {
   const { t } = useLang()
-  const news = useRecentApps()
+  const { week, month } = useRecentApps()
+  const news = week
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const [step, setStep] = useState(0)
@@ -62,7 +63,7 @@ const NewsPill = ({ onSelect }) => {
         </span>
         <HiOutlineChevronRight className="news-pill-arrow" aria-hidden="true" />
       </button>
-      {open && <NewsModal apps={news} onSelect={onSelect} onClose={close} />}
+      {open && <NewsModal week={week} month={month} onSelect={onSelect} onClose={close} />}
     </>
   )
 }

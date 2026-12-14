@@ -3,6 +3,7 @@ import { HiOutlineSearch } from 'react-icons/hi'
 import { HiOutlineChevronDown, HiOutlineChevronLeft, HiOutlineChevronRight, HiOutlineRectangleStack } from 'react-icons/hi2'
 import { VscError } from 'react-icons/vsc'
 import AppCard from './AppCard.jsx'
+import FilterTrack from './FilterTrack.jsx'
 import CatalogTower, { CATALOG_RESTART_MS } from './CatalogTower.jsx'
 import FlowGlyph from './FlowGlyph.jsx'
 import NxgetLogo from './NxgetLogo.jsx'
@@ -14,8 +15,9 @@ import '../css/appsview.css'
 
 const PLATFORMS = Object.keys(PLATFORM_META)
 const PAGE_SIZE = 16
-const MENU_CLOSE_MS = 180
 const PAGE_TAG_MS = 2200
+const LOGO_REPLAY_MS = 60000
+const LOGO_ENTRY_MS = 500
 
 const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, onTitlePlayed }) => {
   const { t, lang } = useLang()
@@ -23,10 +25,20 @@ const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, 
   const categoryHues = useCategoryHues()
   const { query, platform, category, page } = state
   const [downloadsByApp, setDownloadsByApp] = useState(null)
-  const [platformOpen, setPlatformOpen] = useState(false)
-  const [platformClosing, setPlatformClosing] = useState(false)
-  const [categoryOpen, setCategoryOpen] = useState(false)
-  const [categoryClosing, setCategoryClosing] = useState(false)
+  const [openMenu, setOpenMenu] = useState(null)
+  const [logoRun, setLogoRun] = useState(0)
+
+  useEffect(() => {
+    let id
+    const entry = setTimeout(() => {
+      setLogoRun(1)
+      id = setInterval(() => setLogoRun(n => n + 1), LOGO_REPLAY_MS)
+    }, LOGO_ENTRY_MS)
+    return () => {
+      clearTimeout(entry)
+      clearInterval(id)
+    }
+  }, [])
   const viewRef = useRef(null)
   const platformRef = useRef(null)
   const categoryRef = useRef(null)
@@ -58,31 +70,7 @@ const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, 
     return () => observer.disconnect()
   }, [])
 
-  const closePlatformMenu = () => {
-    setPlatformClosing(true)
-    setTimeout(() => { setPlatformOpen(false); setPlatformClosing(false) }, MENU_CLOSE_MS)
-  }
-
-  const closeCategoryMenu = () => {
-    setCategoryClosing(true)
-    setTimeout(() => { setCategoryOpen(false); setCategoryClosing(false) }, MENU_CLOSE_MS)
-  }
-
-  const togglePlatformMenu = () => {
-    if (platformOpen) closePlatformMenu()
-    else {
-      if (categoryOpen) closeCategoryMenu()
-      setPlatformOpen(true)
-    }
-  }
-
-  const toggleCategoryMenu = () => {
-    if (categoryOpen) closeCategoryMenu()
-    else {
-      if (platformOpen) closePlatformMenu()
-      setCategoryOpen(true)
-    }
-  }
+  const toggleMenu = name => setOpenMenu(current => (current === name ? null : name))
 
   useEffect(() => {
     if (apps.length === 0) return
@@ -92,23 +80,19 @@ const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, 
   }, [apps])
 
   useEffect(() => {
-    if (!platformOpen && !categoryOpen) return undefined
+    if (!openMenu) return undefined
+    const menu = openMenu === 'platform' ? platformRef : categoryRef
     const onPointerDown = e => {
-      if (platformOpen && platformRef.current && !platformRef.current.contains(e.target)) closePlatformMenu()
-      if (categoryOpen && categoryRef.current && !categoryRef.current.contains(e.target)) closeCategoryMenu()
+      if (menu.current && !menu.current.contains(e.target)) setOpenMenu(null)
     }
-    const onKeyDown = e => {
-      if (e.key !== 'Escape') return
-      if (platformOpen) closePlatformMenu()
-      if (categoryOpen) closeCategoryMenu()
-    }
+    const onKeyDown = e => { if (e.key === 'Escape') setOpenMenu(null) }
     document.addEventListener('mousedown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('mousedown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [platformOpen, categoryOpen])
+  }, [openMenu])
 
   const categories = useMemo(
     () => [...new Set(apps.map(app => app.category))].sort((a, b) => a.localeCompare(b)),
@@ -145,18 +129,17 @@ const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, 
   }
   const changePlatform = value => {
     onStateChange({ ...state, platform: value, page: 1 })
-    closePlatformMenu()
+    setOpenMenu(null)
   }
   const changeCategory = value => {
     onStateChange({ ...state, category: value, page: 1 })
-    closeCategoryMenu()
+    setOpenMenu(null)
   }
   const hasActiveFilters = query.trim() !== '' || platform !== 'all' || category !== 'all'
   const searchActive = query.trim() !== ''
   const SelectedPlatformIcon = platform !== 'all' ? PLATFORM_META[platform].icon : null
   const clearFilters = () => {
-    if (platformOpen) closePlatformMenu()
-    if (categoryOpen) closeCategoryMenu()
+    setOpenMenu(null)
     onStateChange({ ...state, query: '', platform: 'all', category: 'all', page: 1 })
   }
   const pageDir = useRef('next')
@@ -175,10 +158,12 @@ const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, 
 
   return (
     <section className="apps-view" ref={viewRef}>
-      <div className="apps-inner">
+      <div className="apps-decor" aria-hidden="true">
         <CatalogTower className="apps-bg" restartInterval={CATALOG_RESTART_MS} />
         <FlowGlyph className="apps-flow" />
-        <NxgetLogo className="apps-parallax apps-parallax-diamond" iconOnly animated />
+        {logoRun > 0 && <NxgetLogo key={logoRun} className="apps-parallax apps-parallax-diamond" iconOnly animated traced />}
+      </div>
+      <div className="apps-inner">
         <header
           ref={headerRef}
           className={`apps-page-header${animateTitle ? ' apps-page-header--animate' : ''}${headerOut ? ' apps-page-header--out' : ''}`}
@@ -208,9 +193,9 @@ const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, 
               <button
                 type="button"
                 className={`apps-filter-toggle${platform !== 'all' ? ' apps-filter-toggle--active' : ''}`}
-                onClick={togglePlatformMenu}
+                onClick={() => toggleMenu('platform')}
                 aria-haspopup="listbox"
-                aria-expanded={platformOpen && !platformClosing}
+                aria-expanded={openMenu === 'platform'}
                 style={platform !== 'all' ? { '--tag-hue': PLATFORM_META[platform].hue } : undefined}
               >
                 {platform === 'all' ? t('apps.filterAllPlatforms') : (
@@ -222,40 +207,35 @@ const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, 
                 <HiOutlineChevronDown className="apps-filter-toggle-icon" />
               </button>
 
-              {platformOpen && (
-                <div
-                  className={`apps-filter-stack${platformClosing ? ' apps-filter-stack--closing' : ''}`}
-                  role="listbox"
+              <FilterTrack open={openMenu === 'platform'} label={t('apps.filterAllPlatforms')}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={platform === 'all'}
+                  className={`category-pill${platform === 'all' ? ' category-pill--active' : ''}`}
+                  style={{ '--i': 0 }}
+                  onClick={() => changePlatform('all')}
                 >
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={platform === 'all'}
-                    className={`category-pill${platform === 'all' ? ' category-pill--active' : ''}`}
-                    style={{ '--i': 0 }}
-                    onClick={() => changePlatform('all')}
-                  >
-                    {t('apps.filterAllPlatforms')}
-                  </button>
-                  {PLATFORMS.map((p, i) => {
-                    const Icon = PLATFORM_META[p].icon
-                    return (
-                      <button
-                        key={p}
-                        type="button"
-                        role="option"
-                        aria-selected={platform === p}
-                        className={`category-pill platform-pill${platform === p ? ' category-pill--active' : ''}`}
-                        style={{ '--tag-hue': PLATFORM_META[p].hue, '--i': i + 1 }}
-                        onClick={() => changePlatform(p)}
-                      >
-                        <Icon className="platform-chip-icon" aria-hidden="true" />
-                        {PLATFORM_META[p].label}
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
+                  {t('apps.filterAll')}
+                </button>
+                {PLATFORMS.map((p, i) => {
+                  const Icon = PLATFORM_META[p].icon
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      role="option"
+                      aria-selected={platform === p}
+                      className={`category-pill platform-pill${platform === p ? ' category-pill--active' : ''}`}
+                      style={{ '--tag-hue': PLATFORM_META[p].hue, '--i': i + 1 }}
+                      onClick={() => changePlatform(p)}
+                    >
+                      <Icon className="platform-chip-icon" aria-hidden="true" />
+                      {PLATFORM_META[p].label}
+                    </button>
+                  )
+                })}
+              </FilterTrack>
             </div>
 
             {categories.length > 0 && (
@@ -263,45 +243,40 @@ const AppsView = ({ state, onStateChange, onSelect, titleAlreadyPlayed = false, 
                 <button
                   type="button"
                   className={`apps-filter-toggle${category !== 'all' ? ' apps-filter-toggle--active' : ''}${category === VLT_CATEGORY ? ' apps-filter-toggle--vlt' : ''}`}
-                  onClick={toggleCategoryMenu}
+                  onClick={() => toggleMenu('category')}
                   aria-haspopup="listbox"
-                  aria-expanded={categoryOpen && !categoryClosing}
+                  aria-expanded={openMenu === 'category'}
                   style={category !== 'all' && category !== VLT_CATEGORY ? { '--tag-hue': categoryHues.get(category) } : undefined}
                 >
                   {category === 'all' ? t('apps.filterCategory') : category}
                   <HiOutlineChevronDown className="apps-filter-toggle-icon" />
                 </button>
 
-                {categoryOpen && (
-                  <div
-                    className={`apps-filter-stack apps-filter-stack--scroll${categoryClosing ? ' apps-filter-stack--closing' : ''}`}
-                    role="listbox"
+                <FilterTrack open={openMenu === 'category'} label={t('apps.filterCategory')}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={category === 'all'}
+                    className={`category-pill${category === 'all' ? ' category-pill--active' : ''}`}
+                    style={{ '--i': 0 }}
+                    onClick={() => changeCategory('all')}
                   >
+                    {t('apps.filterAll')}
+                  </button>
+                  {categories.map((c, i) => (
                     <button
+                      key={c}
                       type="button"
                       role="option"
-                      aria-selected={category === 'all'}
-                      className={`category-pill${category === 'all' ? ' category-pill--active' : ''}`}
-                      style={{ '--i': 0 }}
-                      onClick={() => changeCategory('all')}
+                      aria-selected={category === c}
+                      className={`category-pill${c === VLT_CATEGORY ? ' category-pill--vlt' : ''}${category === c ? ' category-pill--active' : ''}`}
+                      style={{ '--i': i + 1, ...(c === VLT_CATEGORY ? {} : { '--tag-hue': categoryHues.get(c) }) }}
+                      onClick={() => changeCategory(c)}
                     >
-                      {t('apps.filterAll')}
+                      {c}
                     </button>
-                    {categories.map((c, i) => (
-                      <button
-                        key={c}
-                        type="button"
-                        role="option"
-                        aria-selected={category === c}
-                        className={`category-pill${c === VLT_CATEGORY ? ' category-pill--vlt' : ''}${category === c ? ' category-pill--active' : ''}`}
-                        style={{ '--i': i + 1, ...(c === VLT_CATEGORY ? {} : { '--tag-hue': categoryHues.get(c) }) }}
-                        onClick={() => changeCategory(c)}
-                      >
-                        {c}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                  ))}
+                </FilterTrack>
               </div>
             )}
 

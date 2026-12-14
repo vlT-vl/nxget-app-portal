@@ -54,8 +54,8 @@
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(22, 22, 22, 0.7);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: #fff;
   font-size: 1.2rem;
   cursor: pointer;
@@ -78,8 +78,8 @@
   justify-content: center;
   padding: 4rem 1rem;
   background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .shot-full {

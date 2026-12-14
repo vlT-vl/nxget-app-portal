@@ -8,7 +8,7 @@ import { useLang } from '../lib/uiText.js'
 import '../css/aboutmodal.css'
 import '../css/news.css'
 
-const NewsItem = ({ app, index, onOpen }) => {
+const NewsItem = ({ app, date, index, onOpen }) => {
   const { lang } = useLang()
   const [logoFailed, setLogoFailed] = useState(false)
 
@@ -29,6 +29,7 @@ const NewsItem = ({ app, index, onOpen }) => {
           </span>
         )}
         <span className="news-item-body">
+          <span className="news-item-date">{date}</span>
           <span className="news-item-name">{app.name}</span>
           <span className="news-item-meta">{app.publisher} · {app.category}</span>
           <span className="news-item-desc">{getFullSentence(app, lang)}</span>
@@ -39,27 +40,15 @@ const NewsItem = ({ app, index, onOpen }) => {
   )
 }
 
-const startOfDay = time => new Date(time).setHours(0, 0, 0, 0)
-
-const groupByDay = apps => {
-  const groups = new Map()
-  apps.forEach((app, index) => {
-    const day = startOfDay(app.__addedAt)
-    if (!groups.has(day)) groups.set(day, [])
-    groups.get(day).push({ app, index })
-  })
-  return [...groups]
-}
-
-const NewsModal = ({ apps, onSelect, onClose }) => {
+const NewsModal = ({ week, month, onSelect, onClose }) => {
   const { t, lang } = useLang()
-
-  const dayLabel = day => {
-    const daysAgo = Math.round((startOfDay(Date.now()) - day) / 86400000)
-    if (daysAgo === 0) return t('news.today')
-    if (daysAgo === 1) return t('news.yesterday')
-    return new Intl.DateTimeFormat(lang === 'it' ? 'it-IT' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' }).format(day)
-  }
+  const [range, setRange] = useState('week')
+  const ranges = [
+    { id: 'week', label: t('news.week'), apps: week },
+    { id: 'month', label: t('news.month'), apps: month },
+  ]
+  const { apps } = ranges.find(r => r.id === range)
+  const fullDate = new Intl.DateTimeFormat(lang === 'it' ? 'it-IT' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })
 
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onClose() }
@@ -87,23 +76,23 @@ const NewsModal = ({ apps, onSelect, onClose }) => {
               <h2 className="amo-title" id="news-title">{t('news.title')}</h2>
             </div>
           </div>
+          <div className="news-ranges" role="group" aria-label={t('news.title')}>
+            {ranges.map(r => (
+              <button type="button" key={r.id} className="news-range" aria-pressed={r.id === range} disabled={!r.apps.length} onClick={() => setRange(r.id)}>
+                {r.label}
+                <span className="news-range-count">{r.apps.length}</span>
+              </button>
+            ))}
+          </div>
           <button type="button" className="amo-close" onClick={onClose} aria-label={t('aboutModal.close')}>
             <HiXMark />
           </button>
         </div>
 
-        <div className="news-days">
-          {groupByDay(apps).map(([day, items]) => (
-            <section key={day}>
-              <h3 className="news-day">
-                <span>{dayLabel(day)}</span>
-                <span className="news-day-count">{items.length}</span>
-              </h3>
-              <ul className="news-list">
-                {items.map(({ app, index }) => <NewsItem key={app.id} app={app} index={Math.min(index, 10)} onOpen={open} />)}
-              </ul>
-            </section>
-          ))}
+        <div className="news-pages" key={range}>
+          <ul className="news-list">
+            {apps.map((app, index) => <NewsItem key={app.id} app={app} date={fullDate.format(app.__addedAt)} index={index % 9} onOpen={open} />)}
+          </ul>
         </div>
       </div>
     </div>,
